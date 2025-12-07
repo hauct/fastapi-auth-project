@@ -1,0 +1,76 @@
+┌─────────────────────────────────────────────────────────────┐
+│  COMPLETE AUTHENTICATION FLOW                                │
+└─────────────────────────────────────────────────────────────┘
+
+1. SETUP:
+   ├─ config.py → Cấu hình (database, JWT secret, etc.)
+   ├─ database.py → Kết nối PostgreSQL
+   └─ models.py → Định nghĩa User table
+
+2. REGISTER:
+   ├─ Client gửi: email, password, full_name, age
+   ├─ schemas.py → Validate dữ liệu (UserCreate)
+   ├─ password.py → Hash password với bcrypt
+   ├─ models.py → Lưu vào database (User)
+   └─ jwt.py → Tạo access_token + refresh_token
+
+3. LOGIN:
+   ├─ Client gửi: email, password
+   ├─ Query database → Tìm user
+   ├─ password.py → Verify password
+   └─ jwt.py → Tạo tokens nếu đúng
+
+4. ACCESS PROTECTED ENDPOINT:
+   ├─ Client gửi: Authorization: Bearer <token>
+   ├─ dependencies.py → get_token_from_header
+   ├─ jwt.py → verify_token (decode + check signature + expiration)
+   ├─ dependencies.py → get_current_user (query DB, check active/deleted)
+   └─ Endpoint nhận current_user → Xử lý logic
+
+5. REFRESH TOKEN:
+   ├─ Access token hết hạn
+   ├─ Client gửi refresh_token
+   ├─ jwt.py → Verify refresh_token
+   └─ jwt.py → Tạo access_token mới
+
+
+┌─────────────────────────────────────────────────────────────┐
+│  FILES SUMMARY                                               │
+└─────────────────────────────────────────────────────────────┘
+
+config.py:
+  ✓ Lưu cấu hình (database URL, JWT secret, expiration times)
+  ✓ Load từ .env file
+  ✓ Validate với Pydantic
+
+database.py:
+  ✓ Tạo SQLAlchemy engine (connection pool)
+  ✓ Tạo SessionLocal (session factory)
+  ✓ get_db() dependency (inject database session)
+
+models.py:
+  ✓ User model (SQLAlchemy ORM)
+  ✓ Định nghĩa columns (id, email, hashed_password, etc.)
+  ✓ Timestamps (created_at, updated_at, deleted_at)
+
+schemas.py:
+  ✓ Pydantic models cho validation
+  ✓ UserCreate, UserUpdate, UserResponse
+  ✓ Custom validators (email, password, full_name)
+  ✓ Token, TokenData schemas
+
+auth/password.py:
+  ✓ hash_password() → Hash với bcrypt
+  ✓ verify_password() → Verify hash
+  ✓ Chống brute force (chậm = an toàn)
+
+auth/jwt.py:
+  ✓ create_access_token() → Tạo JWT ngắn hạn
+  ✓ create_refresh_token() → Tạo JWT dài hạn
+  ✓ verify_token() → Decode + verify signature + expiration
+
+auth/dependencies.py:
+  ✓ get_token_from_header() → Extract token từ Authorization header
+  ✓ get_current_user() → Authenticate user (verify token + query DB)
+  ✓ get_current_superuser() → Check admin
+  ✓ get_current_user_optional() → Optional authentication
